@@ -5,6 +5,9 @@ const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const { User, Role, RefreshToken, AuditLog } = require('../index');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'bublix_shipping_default_jwt_secret_key_2026';
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'bublix_shipping_default_refresh_secret_key_2026';
+
 /**
  * Generate JWT access token
  */
@@ -16,7 +19,7 @@ const generateAccessToken = (user) => {
       organizationId: user.organizationId,
       hubId: user.hubId,
     },
-    process.env.JWT_SECRET,
+    JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '15m' }
   );
 };
@@ -27,7 +30,7 @@ const generateAccessToken = (user) => {
 const generateRefreshToken = (user) => {
   return jwt.sign(
     { id: user.id },
-    process.env.JWT_REFRESH_SECRET,
+    JWT_REFRESH_SECRET,
     { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
   );
 };
@@ -121,7 +124,10 @@ const login = async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Internal server error',
+    });
   }
 };
 

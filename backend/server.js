@@ -12,8 +12,25 @@ async function startServer() {
     await sequelize.authenticate();
     console.log('✅ Database connection established successfully.');
 
-    // NOTE: Schema managed via Sequelize CLI migrations — run `npm run db:migrate`
-    // sequelize.sync() is intentionally disabled; migrations handle all DDL.
+    // Ensure all database tables exist
+    await sequelize.sync({ alter: false });
+    console.log('✅ Database models synced successfully.');
+
+    // Auto-seed admin user and default records if database is empty
+    try {
+      const { User } = require('./modules/index');
+      const adminUser = await User.findOne({ where: { email: 'admin@bublixshipping.com' } });
+      if (!adminUser) {
+        console.log('🌱 No admin user found. Auto-seeding database...');
+        const { seed } = require('./database/seed');
+        await seed(false);
+        console.log('✅ Auto-seed completed successfully.');
+      } else {
+        console.log('✅ Admin user verified in database.');
+      }
+    } catch (seedErr) {
+      console.error('⚠️ Auto-seed check notice:', seedErr.message);
+    }
 
     app.listen(PORT, () => {
       console.log(`

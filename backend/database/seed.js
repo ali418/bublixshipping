@@ -4,7 +4,7 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const { sequelize, Organization, Country, City, Hub, Role, Permission, RolePermission, User, UserRole, ShippingService, CurrencyRate } = require('../modules/index');
 
-const seed = async () => {
+const seed = async (exitOnFinish = false) => {
   const transaction = await sequelize.transaction();
 
   try {
@@ -160,12 +160,17 @@ const seed = async () => {
 
     await transaction.commit();
     console.log('\n🎉 Database seeded successfully!');
-    process.exit(0);
+    if (exitOnFinish) process.exit(0);
   } catch (error) {
     await transaction.rollback();
     console.error('❌ Seed failed:', error);
-    process.exit(1);
+    if (exitOnFinish) process.exit(1);
+    throw error;
   }
 };
 
-seed();
+if (require.main === module) {
+  seed(true);
+}
+
+module.exports = { seed };
